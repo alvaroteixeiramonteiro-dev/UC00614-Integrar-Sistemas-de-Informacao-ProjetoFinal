@@ -1,0 +1,14 @@
+1.
+count(//pedido)
+
+Non-standard output:
+7
+
+2.
+//pedido[prioridade='Alta']
+
+Elements found: 3
+
+A aplicação não consegue estabelecer ligação ao MySQL. Cliente de teste cliente@example.com Alta Em curso 2026-11-13T19:28:00 2026-11-13T19:28:00 
+A ligação cai várias vezes durante as videochamadas. Bruno Costa bruno.costa@example.com Alta Em curso 2026-11-30T18:19:49 2026-11-30T18:19:49 
+O computador da receção não liga depois de uma falha de energia. Daniel Rocha daniel.rocha@example.com Alta Resolvido 2026-11-30T18:22:12 2026-11-30T18:22:12 2026-11-30T18:22:12
