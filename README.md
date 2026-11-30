@@ -13,7 +13,7 @@ ServiceTrack, a service request management system. Requests have a title, descri
 | Folder | Content | Status |
 | --- | --- | --- |
 | `Parte A` | REST API in ASP.NET Core with MySQL (GET, POST, PUT and DELETE) and a C# Windows Forms client that consumes it | Complete |
-| `Parte B` | XML file with service requests, XPath expressions, and an HTML/JavaScript page that reads the XML and displays it in a table | Pending |
+| `Parte B` | XML file with service requests, XPath expressions, and an HTML/JavaScript page that reads the XML and displays it in a table | Complete |
 | `Parte C` | HTML/JavaScript page that consumes the Part A API, displays the data and exports it to an XML file | Pending |
 
 The folder names follow the assignment (Part A, B and C).

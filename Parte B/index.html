@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ServiceTrack</title>
+    <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+    <h1>Pedidos</h1>
+    <!-- Clicar no botão executa a função carregarPedidos. -->
+    <button onclick="carregarPedidos()">Carregar pedidos</button>
+
+    <!-- Contentor da tabela: mostra scroll horizontal se a tabela for mais larga que a janela. -->
+    <div class="tabela-container">
+        <table>
+            <thead>
+                <!-- A ordem destas colunas tem de ser igual à ordem dos insertCell() no JavaScript. -->
+                <tr>
+                    <th>ID</th>
+                    <th>Título</th>
+                    <th>Categoria</th>
+                    <th>Descrição</th>
+                    <th>Nome de contato</th>
+                    <th>Email de contato</th>
+                    <th>Prioridade</th>
+                    <th>Estado</th>
+                    <th>Criado em</th>
+                    <th>Atualizado em</th>
+                    <th>Resolvido em</th>
+                </tr>
+            </thead>
+            <!-- O JavaScript vai colocar as linhas neste corpo da tabela. -->
+            <tbody id="tabelaPedidos"></tbody>
+        </table>
+    </div>
+
+    <script>
+        // Converte a data ISO (2026-11-13T19:28:00) para o formato português.
+        // Se o campo estiver vazio (pedido por resolver), devolve texto vazio
+        // para não aparecer "Invalid Date".
+        function formatarData(texto) {
+            if (texto === "") {
+                return "";
+            }
+            return new Date(texto).toLocaleString("pt-PT");
+        }
+
+        // async permite usar await para esperar pela leitura do ficheiro.
+        async function carregarPedidos() {
+            try {
+                // 1. Pedir o pedidos.xml que está na mesma pasta do HTML.
+                // await espera que o pedido termine antes de continuar.
+                const resposta = await fetch("pedidos.xml");
+
+                // O fetch não dá erro se o ficheiro não existir (devolve 404),
+                // por isso verifica-se o estado da resposta.
+                if (!resposta.ok) {
+                    throw new Error("Não foi possível ler pedidos.xml (HTTP " + resposta.status + ").");
+                }
+
+                // 2. Ler o conteúdo do ficheiro como texto.
+                const texto = await resposta.text();
+
+                // 3. Transformar o texto num documento XML.
+                const leitor = new DOMParser();
+                const xml = leitor.parseFromString(texto, "application/xml");
+
+                // 4. Procurar todos os elementos <pedido>.
+                const pedidos = xml.querySelectorAll("pedido");
+
+                // 5. Encontrar o corpo da tabela e apagar as linhas anteriores.
+                // Assim, clicar novamente não duplica os pedidos.
+                const tabela = document.getElementById("tabelaPedidos");
+                tabela.textContent = "";
+
+                // 6. Criar uma linha para cada pedido do XML.
+                for (const pedido of pedidos) {
+                    const linha = tabela.insertRow();
+
+                    // id, titulo e categoria são atributos:
+                    // <pedido id="1" titulo="Erro na importação de CSV" categoria="Software">.
+                    linha.insertCell().textContent = pedido.getAttribute("id");
+                    linha.insertCell().textContent = pedido.getAttribute("titulo");
+                    linha.insertCell().textContent = pedido.getAttribute("categoria");
+
+                    // Os restantes campos são elementos dentro de <pedido>.
+                    // textContent lê apenas o texto de cada elemento.
+                    linha.insertCell().textContent = pedido.querySelector("descricao").textContent;
+                    linha.insertCell().textContent = pedido.querySelector("nome_contato").textContent;
+                    linha.insertCell().textContent = pedido.querySelector("email_contato").textContent;
+                    linha.insertCell().textContent = pedido.querySelector("prioridade").textContent;
+                    linha.insertCell().textContent = pedido.querySelector("estado").textContent;
+
+                    // As datas passam por formatarData para ficarem legíveis.
+                    // resolvido_em fica vazio nos pedidos que ainda não foram resolvidos.
+                    linha.insertCell().textContent = formatarData(pedido.querySelector("criado_em").textContent);
+                    linha.insertCell().textContent = formatarData(pedido.querySelector("atualizado_em").textContent);
+                    linha.insertCell().textContent = formatarData(pedido.querySelector("resolvido_em").textContent);
+                }
+            } catch (erro) {
+                // Mostrar uma mensagem se não for possível carregar os dados.
+                alert(erro.message);
+            }
+        }
+    </script>
+</body>
+</html>
