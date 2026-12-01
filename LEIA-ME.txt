@@ -18,8 +18,10 @@ PARTE A - API + CLIENTE WINFORMS
 ------------------------------------------------------------
 1. Abrir o XAMPP Control Panel e arrancar o MySQL (Start).
    Sem o MySQL a correr, a API devolve erro de ligação.
-2. Abrir o phpMyAdmin (http://localhost/phpmyadmin) e confirmar que a base de
-   dados do ServiceTrack existe, com a tabela de pedidos.
+2. Abrir o phpMyAdmin (http://localhost/phpmyadmin), separador "Importar", e
+   importar "Parte A/ServiceTrack.API/database/servicetrack.sql". Isto cria a
+   base de dados "servicetrack" e a tabela "pedidos". A API liga com o
+   utilizador "root" sem palavra-passe (predefinição do XAMPP).
 3. Abrir "Parte A/ServiceTrack.API" no Visual Studio e confirmar a connection
    string em appsettings.json (servidor localhost, porta 3306).
 4. Executar a API com o perfil "https". A API fica em https://localhost:7242 e
@@ -27,7 +29,9 @@ PARTE A - API + CLIENTE WINFORMS
    desenvolvimento: dotnet dev-certs https --trust
 5. Testar no Swagger: GET, POST, PUT e DELETE em /api/Pedidos.
 6. Com a API a correr, abrir a solução de "Parte A/ServiceTrack.Client" no
-   Visual Studio e executá-la (F5). O cliente usa a API acima.
+   Visual Studio e executá-la (F5). O cliente usa a API acima: o endereço
+   (https://localhost:7242/) está fixo em Services/ApiService.cs, por isso a API
+   tem de estar a correr com o perfil "https".
 Capturas dos testes: "Parte A/Capturas"
 
 ------------------------------------------------------------
