@@ -10,6 +10,7 @@
     <h1>Pedidos</h1>
     <!-- Clicar no botão executa a função carregarPedidos. -->
     <button onclick="carregarPedidos()">Carregar pedidos</button>
+    <button onclick="exportarXml()">Exportar para XML</button>
 
     <!-- Contentor da tabela: mostra scroll horizontal se a tabela for mais larga que a janela. -->
     <div class="tabela-container">
@@ -107,6 +108,79 @@
                 // O "erro" só existe dentro do catch, por isso a mensagem tem de ser mostrada aqui.
                 alert("Não foi possível obter os pedidos. Verifique se a API e o MySQL estão a correr.\n\n(" + erro.message + ")");
             }
+        }
+
+        // Cria <nome>texto</nome> dentro do elemento "pai", com a indentação do nível indicado.
+        // createElement + textContent tratam sozinhos dos carateres especiais (&, <, >).
+        function adicionarElemento(documento, pai, nome, texto, nivel) {
+            // Nó de texto com a quebra de linha e os espaços (4 por nível) para o XML ficar legível.
+            pai.appendChild(documento.createTextNode("\n" + "    ".repeat(nivel)));
+            const elemento = documento.createElement(nome);
+            // "??" converte null em texto vazio (por exemplo, resolvidoEm nos pedidos por resolver).
+            elemento.textContent = texto ?? "";
+            pai.appendChild(elemento);
+        }
+
+        // Gera um ficheiro XML com os pedidos carregados da API e descarrega-o.
+        // Usa a mesma estrutura do pedidos.xml da Parte B.
+        function exportarXml() {
+            // 1. Só exporta se já houver pedidos carregados.
+            if (pedidosCarregados.length === 0) {
+                alert("Carregue primeiro os pedidos.");
+                return;
+            }
+
+            // 2. Criar um documento XML com a raiz <pedidos>.
+            const documento = document.implementation.createDocument(null, "pedidos", null);
+            const raiz = documento.documentElement;
+
+            // 3. Criar um elemento <pedido> para cada pedido recebido da API.
+            for (const pedido of pedidosCarregados) {
+                const elementoPedido = documento.createElement("pedido");
+
+                // id, titulo e categoria são atributos do <pedido>.
+                // (o setAttribute é do elemento XML, não do objeto JSON "pedido")
+                elementoPedido.setAttribute("id", pedido.id);
+                elementoPedido.setAttribute("titulo", pedido.titulo);
+                elementoPedido.setAttribute("categoria", pedido.categoria);
+
+                // Os restantes campos são elementos filhos, com os nomes do XML da Parte B (snake_case).
+                // Os valores vêm das propriedades do JSON (camelCase). O nível 2 é a indentação.
+                adicionarElemento(documento, elementoPedido, "descricao", pedido.descricao, 2);
+                adicionarElemento(documento, elementoPedido, "nome_contato", pedido.nomeContato, 2);
+                adicionarElemento(documento, elementoPedido, "email_contato", pedido.emailContato, 2);
+                adicionarElemento(documento, elementoPedido, "prioridade", pedido.prioridade, 2);
+                adicionarElemento(documento, elementoPedido, "estado", pedido.estado, 2);
+                adicionarElemento(documento, elementoPedido, "criado_em", pedido.criadoEm, 2);
+                adicionarElemento(documento, elementoPedido, "atualizado_em", pedido.atualizadoEm, 2);
+                adicionarElemento(documento, elementoPedido, "resolvido_em", pedido.resolvidoEm, 2);
+
+                // Indentação antes de fechar o <pedido>.
+                elementoPedido.appendChild(documento.createTextNode("\n    "));
+
+                // Acrescentar o <pedido> à raiz (com a sua indentação).
+                raiz.appendChild(documento.createTextNode("\n    "));
+                raiz.appendChild(elementoPedido);
+            }
+
+            // Quebra de linha antes de fechar </pedidos>.
+            raiz.appendChild(documento.createTextNode("\n"));
+
+            // 4. Converter o documento em texto e acrescentar a declaração XML no início.
+            // O XMLSerializer não escreve a declaração, por isso junta-se à mão.
+            const textoXml = '<?xml version="1.0" encoding="utf-8"?>\n' +
+                new XMLSerializer().serializeToString(documento) + "\n";
+
+            // 5. Criar um ficheiro em memória e pedir ao browser para o descarregar.
+            const ficheiro = new Blob([textoXml], { type: "application/xml;charset=utf-8" });
+            const url = URL.createObjectURL(ficheiro);
+            const ligacao = document.createElement("a");
+            ligacao.href = url;
+            ligacao.download = "pedidos_exportados.xml";
+            document.body.appendChild(ligacao);
+            ligacao.click();
+            ligacao.remove();
+            URL.revokeObjectURL(url);
         }
     </script>
 </body>
