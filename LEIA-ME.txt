@@ -1,0 +1,65 @@
+TRABALHO PRÁTICO PARA AVALIAÇÃO - UC00614
+Autor: Álvaro Teixeira Monteiro
+Repositório: https://github.com/alvaroteixeiramonteiro-dev/UC00614-Integrar-Sistemas-de-Informacao-ProjetoFinal
+
+ESTRUTURA
+  Parte A/  ServiceTrack.API, ServiceTrack.Client e Capturas
+  Parte B/  pedidos.xml, expressoes_xpath.txt, index.html, estilo.css e Capturas
+  Parte C/  index.html, estilo.css, pedidos_exportados.xml e Capturas
+
+REQUISITOS
+  - Windows com Visual Studio (com .NET 10 SDK e .NET Framework 4.7.2)
+  - XAMPP (MySQL)
+  - VS Code com a extensão Live Server
+  - Um browser atual (Chrome, Edge ou Firefox)
+
+------------------------------------------------------------
+PARTE A - API + CLIENTE WINFORMS
+------------------------------------------------------------
+1. Abrir o XAMPP Control Panel e arrancar o MySQL (Start).
+   Sem o MySQL a correr, a API devolve erro de ligação.
+2. Abrir o phpMyAdmin (http://localhost/phpmyadmin) e confirmar que a base de
+   dados do ServiceTrack existe, com a tabela de pedidos.
+3. Abrir "Parte A/ServiceTrack.API" no Visual Studio e confirmar a connection
+   string em appsettings.json (servidor localhost, porta 3306).
+4. Executar a API com o perfil "https". A API fica em https://localhost:7242 e
+   o Swagger abre no browser. Na primeira vez, confiar no certificado de
+   desenvolvimento: dotnet dev-certs https --trust
+5. Testar no Swagger: GET, POST, PUT e DELETE em /api/Pedidos.
+6. Com a API a correr, abrir a solução de "Parte A/ServiceTrack.Client" no
+   Visual Studio e executá-la (F5). O cliente usa a API acima.
+Capturas dos testes: "Parte A/Capturas"
+
+------------------------------------------------------------
+PARTE B - XML + XPATH + PÁGINA HTML
+------------------------------------------------------------
+1. Ficheiro de dados: "Parte B/pedidos.xml" (7 pedidos, raiz <pedidos>).
+2. Expressões XPath: "Parte B/expressoes_xpath.txt". Para as testar, abrir o
+   pedidos.xml no VS Code, copiar o conteúdo para o XPather (xpather.com) e
+   colar cada expressão.
+3. Página: abrir a pasta "Parte B" no VS Code, clicar com o botão direito em
+   index.html e escolher "Open with Live Server".
+   (É necessário um servidor local, porque o browser bloqueia a leitura do XML
+   quando a página é aberta diretamente do disco.)
+Capturas dos testes: "Parte B/Capturas"
+
+------------------------------------------------------------
+PARTE C - PÁGINA HTML+JS QUE CONSOME A API (OPCIONAL)
+------------------------------------------------------------
+1. Cumprir os passos 1 a 4 da Parte A: MySQL a correr e API em execução com o
+   perfil "https" (https://localhost:7242). A API já tem CORS ativo.
+2. Abrir a pasta "Parte C" no VS Code e executar index.html com o Live Server.
+3. Clicar em "Carregar pedidos" para mostrar os dados da API na tabela.
+4. Clicar em "Exportar para XML": o browser descarrega pedidos_exportados.xml,
+   com a mesma estrutura do XML da Parte B.
+5. O ficheiro exportado pode ser testado no XPather com as mesmas expressões.
+   Exemplos: count(//pedido) e //pedido[prioridade='Alta'].
+Capturas dos testes: "Parte C/Capturas"
+
+------------------------------------------------------------
+PROBLEMAS FREQUENTES
+------------------------------------------------------------
+- "Não foi possível obter os pedidos" na página da Parte C: a API ou o MySQL
+  não estão a correr, ou o certificado HTTPS não foi aceite (passo 4 da Parte A).
+- Erro "Unable to connect to any of the specified MySQL hosts": arrancar o MySQL
+  no XAMPP.
