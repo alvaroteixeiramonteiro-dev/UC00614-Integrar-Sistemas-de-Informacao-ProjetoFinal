@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ServiceTrack</title>
+    <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+    <h1>Pedidos</h1>
+    <!-- Clicar no botão executa a função carregarPedidos. -->
+    <button onclick="carregarPedidos()">Carregar pedidos</button>
+
+    <!-- Contentor da tabela: mostra scroll horizontal se a tabela for mais larga que a janela. -->
+    <div class="tabela-container">
+        <table>
+            <thead>
+                <!-- A ordem destas colunas tem de ser igual à ordem dos insertCell() no JavaScript. -->
+                <tr>
+                    <th>ID</th>
+                    <th>Título</th>
+                    <th>Categoria</th>
+                    <th>Descrição</th>
+                    <th>Nome de contato</th>
+                    <th>Email de contato</th>
+                    <th>Prioridade</th>
+                    <th>Estado</th>
+                    <th>Criado em</th>
+                    <th>Atualizado em</th>
+                    <th>Resolvido em</th>
+                </tr>
+            </thead>
+            <!-- O JavaScript vai colocar as linhas neste corpo da tabela. -->
+            <tbody id="tabelaPedidos"></tbody>
+        </table>
+    </div>
+
+    <script>
+        // Endereço da API do ServiceTrack (perfil https da Parte A).
+        const urlApi = "https://localhost:7242/api/Pedidos";
+
+        // Guarda os pedidos recebidos da API, para serem usados mais tarde
+        // na exportação para XML (sem voltar a chamar a API).
+        let pedidosCarregados = [];
+
+        // Converte a data devolvida pela API (ex.: 2026-11-30T18:21:06) para o formato português.
+        // A API guarda as datas em UTC mas envia-as sem indicador de fuso, por isso
+        // acrescenta-se "Z" para o JavaScript as tratar como UTC e converter para a hora local.
+        // Se o campo for null (pedido por resolver), devolve texto vazio.
+        function formatarData(texto) {
+            if (!texto) {
+                return "";
+            }
+            return new Date(texto + "Z").toLocaleString("pt-PT");
+        }
+
+        // async permite usar await para esperar pela resposta da API.
+        async function carregarPedidos() {
+            try {
+                // 1. Pedir a lista de pedidos à API do ServiceTrack (GET /api/Pedidos).
+                // O servidor tem de permitir CORS, senão o browser bloqueia a resposta (outra origem).
+                const resposta = await fetch(urlApi);
+
+                // O fetch só dá erro se não houver ligação. Se a API responder 404 ou 500,
+                // não lança erro, por isso verifica-se o estado da resposta.
+                if (!resposta.ok) {
+                    throw new Error("A API respondeu com o estado HTTP " + resposta.status + ".");
+                }
+
+                // 2. Converter a resposta JSON num array de objetos (um por pedido).
+                const pedidos = await resposta.json();
+
+                // Guardar os pedidos para a exportação para XML.
+                pedidosCarregados = pedidos;
+
+                // 3. Encontrar o corpo da tabela e apagar as linhas anteriores.
+                // Assim, clicar novamente não duplica os pedidos.
+                const tabela = document.getElementById("tabelaPedidos");
+                tabela.textContent = "";
+
+                // 4. Criar uma linha para cada pedido recebido da API.
+                for (const pedido of pedidos) {
+                    const linha = tabela.insertRow();
+
+                    // A API devolve objetos JSON; cada campo é uma propriedade do objeto.
+                    // Exemplo: { id: 1, titulo: "Erro na importação de CSV", categoria: "Software", ... }
+                    linha.insertCell().textContent = pedido.id;
+                    linha.insertCell().textContent = pedido.titulo;
+                    linha.insertCell().textContent = pedido.categoria;
+
+                    // Os restantes campos são também propriedades do objeto.
+                    linha.insertCell().textContent = pedido.descricao;
+                    linha.insertCell().textContent = pedido.nomeContato;
+                    linha.insertCell().textContent = pedido.emailContato;
+                    linha.insertCell().textContent = pedido.prioridade;
+                    linha.insertCell().textContent = pedido.estado;
+
+                    // As datas passam por formatarData para ficarem legíveis.
+                    // resolvidoEm vem null nos pedidos que ainda não foram resolvidos.
+                    linha.insertCell().textContent = formatarData(pedido.criadoEm);
+                    linha.insertCell().textContent = formatarData(pedido.atualizadoEm);
+                    linha.insertCell().textContent = formatarData(pedido.resolvidoEm);
+                }
+            } catch (erro) {
+                // Mostrar uma mensagem se não for possível carregar os dados.
+                // erro.message indica a causa (por exemplo, "Failed to fetch" se a API estiver desligada).
+                // O "erro" só existe dentro do catch, por isso a mensagem tem de ser mostrada aqui.
+                alert("Não foi possível obter os pedidos. Verifique se a API e o MySQL estão a correr.\n\n(" + erro.message + ")");
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+/* Aspeto geral da página. */
+body {
+    font-family: Arial, sans-serif;
+    max-width: 1400px;
+    margin: 40px auto;
+    padding: 20px;
+    background-color: #f3f5f7;
+    color: #223047;
+}
+
+h1 {
+    color: #00697d;
+}
+
+/* Botão para carregar o XML. */
+button {
+    background-color: #00697d;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #004b59;
+}
+
+/* Contentor da tabela: se a tabela for mais larga que a janela, aparece scroll horizontal. */
+.tabela-container {
+    margin-top: 20px;
+    overflow-x: auto;
+}
+
+/* Tabela e células. */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: white;
+    font-size: 14px;
+}
+
+th, td {
+    border: 1px solid #cdd5df;
+    padding: 10px;
+    text-align: left;
+}
+
+/* Cabeçalho da tabela: os títulos das colunas não quebram a linha. */
+th {
+    background-color: #223047;
+    color: white;
+    white-space: nowrap;
+}
+
+/* Coluna da descrição (4.ª): largura mínima para o texto não ficar muito estreito. */
+td:nth-child(4) {
+    min-width: 220px;
+}
+
+/* Colunas das datas (9.ª a 11.ª): não quebrar a linha. */
+td:nth-child(n+9) {
+    white-space: nowrap;
+}
+
+/* Alternar a cor de fundo das linhas. */
+tbody tr:nth-child(even) {
+    background-color: #eaf2f4;
+}
+
+/* Realçar a linha sob o cursor. */
+tbody tr:hover {
+    background-color: #d6e8ec;
+}
